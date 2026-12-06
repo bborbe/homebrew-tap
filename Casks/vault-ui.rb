@@ -3,12 +3,12 @@ cask "vault-ui" do
   # NOTE: this is a legacy `postflight` on purpose, not an oversight.
   # Homebrew's `postflight_steps` DSL is the modern form, but those steps run
   # inside Homebrew's seatbelt sandbox, whose profile carries
-  # `(deny mach-lookup)` with an allowlist that excludes launchd. Measured
-  # 2026-12-04 on Homebrew 7.0.19: `launchctl bootstrap` there fails
-  # `Bootstrap failed: 5: Input/output error`, while the identical call
-  # unsandboxed returns 0. The agent would never start. `brew style` flags
-  # this as Cask/InstallSteps; `brew install` does not, and the tap runs no
-  # CI. Revisit if Homebrew drops the legacy block.
+  # `(deny mach-lookup)` with an allowlist that excludes launchd. Re-measured
+  # 2026-12-06 on Homebrew 7.0.19-65-gba41f89: `launchctl bootstrap` there
+  # fails `Bootstrap failed: 5: Input/output error` (exit 5), while the
+  # identical call unsandboxed returns 0. The agent would never start.
+  # `brew style` flags this as Cask/InstallSteps; `brew install` does not,
+  # and the tap runs no CI. Revisit if Homebrew drops the legacy block.
   postflight do
     # The archive holds an unsigned binary; strip the download quarantine so
     # it runs without a Gatekeeper prompt on first launch.
@@ -131,25 +131,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.131.2"
+  version "0.131.3"
 
   on_macos do
     on_arm do
-      sha256 "b4058385012a4cbc28fb1bf5b18c6fd450c6218b730f190cdea49b954c02ee17"
+      sha256 "8ae3c94c53ff76830e2c962bee1b99ba8ef4e81f5bae2738a823bd31482b94c7"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "f9e75e3e8d1103fbcaeb856ad3fcb3c1d1e47ee2d02101ac6162e9ec313cb243"
+      sha256 "bb0246e8c5ab976cf774c8d958e11f0ccae1bb8a6af9b139ae6e62628270e4f0"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "426fa68ba5b1432043ca6720ea77b980e04d400adb165e61af6638c45a8f5238"
+      sha256 "56ce5c25e24e60878bd86e9417d6bfdc5738042e2e8b368a345031049346f06d"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "28f539b339bc3394a3a4a2a9a547851adfc9f3d7860c3f78b99ec24be7bd5d8e"
+      sha256 "db021d8b451e378f0ce16703e8895561eea6418aeef94ddabe6d3b91c58f32a3"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
