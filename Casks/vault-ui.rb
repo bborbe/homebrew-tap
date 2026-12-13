@@ -10,8 +10,10 @@ cask "vault-ui" do
   # `brew style` flags this as Cask/InstallSteps; `brew install` does not,
   # and the tap runs no CI. Revisit if Homebrew drops the legacy block.
   postflight do
-    # The archive holds an unsigned binary; strip the download quarantine so
-    # it runs without a Gatekeeper prompt on first launch.
+    # The binary is signed with the self-signed `bborbe local codesign`
+    # identity but NOT notarized (no paid Apple Developer Program membership),
+    # so a quarantined copy would still be blocked as an unidentified
+    # developer. Strip the download quarantine so it runs on first launch.
     system_command "/usr/bin/xattr",
                    args: ["-dr", "com.apple.quarantine", "#{staged_path}/vault-ui"],
                    must_succeed: false,
@@ -131,25 +133,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.155.1"
+  version "0.156.0"
 
   on_macos do
     on_arm do
-      sha256 "d2b58ede1815b39042ab46fc272066dc2ed6973b8a202efd20005ef8c07f5196"
+      sha256 "0b728fdefee267af9e4855dac1c489373b368fb9f08e7a913bf8a46144c0c5fb"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "0418e469351d3b6f43ae2af0eb1cc28d1aa98daafd33d648f97c2fe1d8154b92"
+      sha256 "07a4716266aeba4b797e3cc4ce9133cd9f604b306ef8511df3b725b9e476c74b"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "3490c52d0b6914fa4950320eae7a3abc4c2d3cb1fe7a482932d47481b051fbc3"
+      sha256 "c1e727967848b27daee5c6d58db2c6ca9027cacae69241b9eb946fa214bb69df"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "d8e5c299de5fcdb0be39eaeda300fd06f020da0ff4f029bc61d4b18c0fa4b668"
+      sha256 "976b5dacbd37fcc3b1b56b09651cf89de2372940524eb98e57af58e222548fcb"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
