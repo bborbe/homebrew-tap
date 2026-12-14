@@ -10,10 +10,11 @@ cask "vault-ui" do
   # `brew style` flags this as Cask/InstallSteps; `brew install` does not,
   # and the tap runs no CI. Revisit if Homebrew drops the legacy block.
   postflight do
-    # The binary is signed with the self-signed `bborbe local codesign`
-    # identity but NOT notarized (no paid Apple Developer Program membership),
-    # so a quarantined copy would still be blocked as an unidentified
-    # developer. Strip the download quarantine so it runs on first launch.
+    # The binary is signed post-install by `de.bborbe.local-autosign` (the
+    # centralized local signer), not in CI, and is not notarized (no paid
+    # Apple Developer Program membership), so a quarantined copy would still
+    # be blocked as an unidentified developer. Strip the download quarantine
+    # so it runs on first launch.
     system_command "/usr/bin/xattr",
                    args: ["-dr", "com.apple.quarantine", "#{staged_path}/vault-ui"],
                    must_succeed: false,
@@ -133,25 +134,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.156.8"
+  version "0.156.9"
 
   on_macos do
     on_arm do
-      sha256 "470aec6246689385a69b77fce5eee3fc89aafa4a5c613335792117688e220e01"
+      sha256 "b11e84ef5b15ecb045273e47c1e7d433e3b8ded7cc863d881a5fa67d8fb35d4d"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "58198fe83ce547d29dc680f9b389ce95810900940fc1d7b035c4b50332779635"
+      sha256 "0f35f2e56da7480c75769808341f446b30906883d9c5005481fb7eef771de199"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "033451a5e06336474c374ce8bc43d94985e7369ef0c6f5db0b7c898623b4c6a4"
+      sha256 "9dc5392f16b944d5df7cf917ccb7eecf165928e84a23fcf1d5eb66d4dc35185e"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "d3888f2619b0ce591bfa8dd57d970c8c34d7689ad258e5ffdef0a686b1097b98"
+      sha256 "3dd9bcab136fc9819c7fe3fdb6d9087213c0c90877f7b52711d4a639df24f351"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
