@@ -6,11 +6,19 @@ cask "vault-ui" do
   # `(deny mach-lookup)` with an allowlist that excludes launchd:
   # `launchctl bootstrap` there fails `Bootstrap failed: 5: Input/output
   # error` (exit 5; re-measured 2026-12-17 on Homebrew 7.0.21-166-g45fabad,
-  # unsandboxed exit 0). Instead the post-install work is a generated Ruby
-  # script run by the `installer script` artifact, which Homebrew executes
-  # in-process, unsandboxed. It runs before the `binary` artifact creates
-  # /opt/homebrew/bin/vault-ui, so the script links the binary itself.
-  generated_script "postinstall.rb", content: <<~'RUBY'
+  # unsandboxed exit 0). Instead the post-install work is a Ruby script
+  # written into the staged directory by `preflight_steps` `write_file`
+  # (sandboxed, file-only) and run by the `installer script` artifact,
+  # which Homebrew executes in-process, unsandboxed. It runs before the
+  # `binary` artifact creates /opt/homebrew/bin/vault-ui, so the script
+  # links the binary itself.
+  #
+  # Do not evaluate `staged_path` here: this block is emitted before the
+  # `version` stanza, so a load-time call memoizes `Caskroom/vault-ui/unknown`
+  # (v0.160.1 shipped that bug). `write_file` resolves the path at install
+  # time, and the script derives its directory from `__dir__`.
+  preflight_steps do
+    write_file "postinstall.rb", <<~'RUBY'
     #!/usr/bin/ruby
     # Post-install for the vault-ui Homebrew cask. Runs from Homebrew's
     # `installer script` artifact, in-process and unsandboxed, because
@@ -18,8 +26,8 @@ cask "vault-ui" do
     require "fileutils"
     require "json"
 
-    staged = ARGV[0] or abort "vault-ui postinstall: missing staged path"
-    prefix = ARGV[1] or abort "vault-ui postinstall: missing Homebrew prefix"
+    staged = File.expand_path(__dir__)
+    prefix = ARGV[0] or abort "vault-ui postinstall: missing Homebrew prefix"
     home = Dir.home
     label = "com.github.bborbe.vault-ui"
 
@@ -168,8 +176,9 @@ cask "vault-ui" do
       puts "vault-ui: could not reload the launchd agent (job still loaded: #{!gone}, bootstrap ok: #{bootstrapped}); reload it by hand: launchctl bootout gui/$(id -u)/#{label} && launchctl bootstrap gui/$(id -u) #{plist_path}"
     end
   RUBY
+  end
 
-  installer script: { executable: "postinstall.rb", args: [staged_path.to_s, HOMEBREW_PREFIX.to_s], must_succeed: false }
+  installer script: { executable: "postinstall.rb", args: [HOMEBREW_PREFIX.to_s], must_succeed: false }
 
   uninstall launchctl: "com.github.bborbe.vault-ui"
   uninstall_postflight_steps do
@@ -211,25 +220,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.160.1"
+  version "0.160.2"
 
   on_macos do
     on_arm do
-      sha256 "4dd93d6c63ef7904075aa65c15210ed1a43ee9689c63b5ef553ba986e6f9bd55"
+      sha256 "5ec5153240f3d3b3395af380559bf4b2bb579f308d6032272cefbb71b9b8c037"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "ae44d00f4ca6663123fc5bad7b7334e54a831cb9c2170ebcda7508afe0b4cf6d"
+      sha256 "404bf8a09672eccfbbed99ff54ad264566553a1f779790aed9f493bc7071f2d0"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "88e5489d1d4772d381e012f47460d4bc2cf86e96e3ed9e3031bc6abd7c7f93f1"
+      sha256 "32413c3d5e9cd251de8f0a33fa9fdd737a942c6168ab3752afcad2633578df41"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "2acc4790a78509fb52e80611e892ec1f8b2a7c30137045a1796b16360fe8d78b"
+      sha256 "e7bd1677f60231ce9dc69e0a3ec4e6f37f39cd29a15a6d8bd4799560dd1d4319"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
