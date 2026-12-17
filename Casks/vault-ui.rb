@@ -124,14 +124,45 @@ cask "vault-ui" do
                    args: ["bootout", "gui/#{Process.uid}", "com.github.bborbe.vault-ui"],
                    must_succeed: false,
                    print_stdout: true
-    system_command "launchctl",
-                   args: ["bootstrap", "gui/#{Process.uid}", plist_path],
-                   must_succeed: false,
-                   print_stdout: true
-    system_command "launchctl",
-                   args: ["kickstart", "-k", "gui/#{Process.uid}/com.github.bborbe.vault-ui"],
-                   must_succeed: false,
-                   print_stdout: true
+    # bootout returns before launchd drops the job. A bootstrap in that
+    # window fails and the kickstart below then restarts the OLD in-memory
+    # definition (observed 2026-12-16: the plist on disk was new while
+    # launchd kept running /opt/homebrew/bin/vault-ui). Wait for the job
+    # to disappear, then retry bootstrap until it is loaded.
+    gone = false
+    20.times do
+      probe = system_command("launchctl",
+                             args: ["print", "gui/#{Process.uid}/com.github.bborbe.vault-ui"],
+                             must_succeed: false,
+                             print_stdout: false,
+                             print_stderr: false)
+      unless probe.success?
+        gone = true
+        break
+      end
+      sleep 0.25
+    end
+    bootstrapped = false
+    if gone
+      10.times do
+        bootstrapped = system_command("launchctl",
+                                      args: ["bootstrap", "gui/#{Process.uid}", plist_path],
+                                      must_succeed: false,
+                                      print_stdout: true).success?
+        break if bootstrapped
+        sleep 0.5
+      end
+    end
+    # Never kickstart an unloaded or stale job: kickstart on the old
+    # in-memory definition is the very failure this wait exists to stop.
+    if bootstrapped
+      system_command "launchctl",
+                     args: ["kickstart", "-k", "gui/#{Process.uid}/com.github.bborbe.vault-ui"],
+                     must_succeed: false,
+                     print_stdout: true
+    else
+      puts "vault-ui: could not reload the launchd agent (job still loaded: #{!gone}, bootstrap ok: #{bootstrapped}); reload it by hand: launchctl bootout gui/$(id -u) com.github.bborbe.vault-ui && launchctl bootstrap gui/$(id -u) #{plist_path}"
+    end
   end
 
   uninstall_postflight do
@@ -177,25 +208,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.159.0"
+  version "0.159.1"
 
   on_macos do
     on_arm do
-      sha256 "e5bd3602a65225d8c494145eb857342555d1c2d7934f15cb7d9b943b01724ca7"
+      sha256 "2f71d11fadf6bd7d01189a30f0cac5573f3ab89792e291cd8f2272bd3a0be942"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "93b8bdec320f6450bff5742776fdbca85d1574f32562debd4dd0ffe950d62338"
+      sha256 "68bce3238ed4304755ec8728bd0add4ade745ebad238f289b73d8f666d235c09"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "48494c7212712e231532b45a39e3fe1bfd90ad0351d3ac6442574e54f07190a2"
+      sha256 "71e9ad404ce9fdc75a7cee0fa85394b9e22e962fd372cbcea81061f4562136f9"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "d737de25422c0bb122e67d83d6e183e41e6dc264f8a2b04ea6af28a31697c8a6"
+      sha256 "12b98ccaa946a7f66e08cb5c68b5f70e9c0e183f5bb408de6552517f3291fb3d"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
