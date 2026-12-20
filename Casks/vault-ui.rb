@@ -220,25 +220,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.160.3"
+  version "0.160.4"
 
   on_macos do
     on_arm do
-      sha256 "9887a297fe5decafcb3f0b84a77e1efbb1a946f701776a5182d69a82381c5d8d"
+      sha256 "6c56873ac58bf2839209db3cd96de8409a147bb16670ed91cce5e45b0cf512d7"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "801f713f5ac384ae54220b46619d5092c134ce34e8eb8d5f5ba47d35b6e55aaf"
+      sha256 "f34f2617e80d899ddf578a6cda3b74e2f5da84b68315a0c388594e92f241e214"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "215240def954b8b9316c6831aa04022db5f8bdf109cc96921a602ca11ec50b19"
+      sha256 "0050db2e94a6d69425a65fb37c8fedacc136980f3c1934f7753bc5bc168e9301"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "cf94b96e0fb2268ef1454ea821eacfdc045847fbc36602f875e53414042bc535"
+      sha256 "2233e3633c6f0191357ddd8bca0d74dc2ce19b89ac3bdf700fd8d06b6f27032b"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
