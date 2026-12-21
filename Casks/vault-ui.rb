@@ -76,6 +76,13 @@ cask "vault-ui" do
     # file at a fixed path), signs it and runs that. Without the identity
     # it runs bin/vault-ui and creates no copy. A failed signing keeps the
     # previous signed copy and says so in the log.
+    #
+    # The copy must not carry com.apple.quarantine: Homebrew quarantines a
+    # freshly installed binary until the postflight strip, macOS re-applies
+    # the attribute to any copy of a quarantined file (even `cp -X`), and
+    # Gatekeeper then refuses the signed copy ("Not Opened"). The script
+    # removes it from the copy explicitly and never publishes a copy that
+    # still carries it.
     plist_path = File.join(home, "Library", "LaunchAgents", "#{label}.plist")
     FileUtils.mkdir_p(File.dirname(plist_path))
     File.write(plist_path, <<~PLIST)
@@ -92,12 +99,13 @@ cask "vault-ui" do
           <string>
             bin="#{prefix}/bin/vault-ui"
             signed="$bin.signed"
-            tmp="$signed.tmp"
+            tmp="$signed.tmp.$$"
             id=$(/usr/bin/security find-identity -v -p codesigning 2>/dev/null | /usr/bin/grep -F '"bborbe local codesign"' | /usr/bin/head -n 1 | /usr/bin/awk '{print $2}')
             if [ -n "$id" ]; then
               /bin/rm -f "$tmp"
-              if /bin/cp "$bin" "$tmp"; then
-                if /usr/bin/codesign --force --sign "$id" --identifier de.bborbe.vault-ui "$tmp"; then
+              if /bin/cp -X "$bin" "$tmp"; then
+                /usr/bin/xattr -d com.apple.quarantine "$tmp" 2>/dev/null || true
+                if ! /usr/bin/xattr -p com.apple.quarantine "$tmp" >/dev/null 2>&amp;1 &amp;&amp; /usr/bin/codesign --force --sign "$id" --identifier de.bborbe.vault-ui "$tmp" &amp;&amp; /usr/bin/codesign --verify --strict "$tmp"; then
                   /bin/mv -f "$tmp" "$signed"
                 else
                   echo "vault-ui launch: signing failed, keeping the previous signed copy" >&amp;2
@@ -220,25 +228,25 @@ cask "vault-ui" do
     EOS
   end
 
-  version "0.160.4"
+  version "0.160.5"
 
   on_macos do
     on_arm do
-      sha256 "6c56873ac58bf2839209db3cd96de8409a147bb16670ed91cce5e45b0cf512d7"
+      sha256 "1fbdf73a7ff1055605894d09287b11355a77290f57fd52b2758be1eb870fe32a"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "f34f2617e80d899ddf578a6cda3b74e2f5da84b68315a0c388594e92f241e214"
+      sha256 "a1174a91543c921f0b8dd38bb236a90c069ce92ac54bffbc63340403bed58183"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "0050db2e94a6d69425a65fb37c8fedacc136980f3c1934f7753bc5bc168e9301"
+      sha256 "222557e2bbb83a0b9747635e9eb8945b68db2496ae989d54bc709dc9256862d4"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "2233e3633c6f0191357ddd8bca0d74dc2ce19b89ac3bdf700fd8d06b6f27032b"
+      sha256 "9b8ff5c3c9c04fc8906bbbaeacd7d75295a30b80b396e070c8638d8538235800"
       url "https://github.com/bborbe/vault-ui/releases/download/v#{version}/vault-ui_linux_amd64.tar.gz"
     end
   end
