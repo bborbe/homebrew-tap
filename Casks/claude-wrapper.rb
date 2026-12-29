@@ -2,26 +2,26 @@
 # and committed to bborbe/homebrew-tap as Casks/claude-wrapper.rb. DO NOT EDIT the
 # tap copy — edit this template.
 cask "claude-wrapper" do
-  version "0.613.0"
+  version "0.613.1"
 
   on_macos do
     on_arm do
-      sha256 "8a5a903bb02832970699fd2c61275c3ab221e1e7a694f4d3e93873e405f63edd"
-      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.0/claude-wrapper_darwin_arm64.tar.gz"
+      sha256 "f55b7fb305b52e3b2a27b47f74baf99e6aab804ab837a8e1c78eb9c4a7cd5a60"
+      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.1/claude-wrapper_darwin_arm64.tar.gz"
     end
     on_intel do
-      sha256 "3b2ad7fe00b5276bd488172599964afba319b620c881a93131eba4ed3bbeab09"
-      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.0/claude-wrapper_darwin_amd64.tar.gz"
+      sha256 "d1712976d36b89e6bc7d9c638009e74d6a0f1e89f7aa55d21faf3a20a5443cd5"
+      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.1/claude-wrapper_darwin_amd64.tar.gz"
     end
   end
   on_linux do
     on_arm do
-      sha256 "5af8742b73f6a79db5e310675bf116c01a5fcf4c235c321054cd2908eeb234c7"
-      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.0/claude-wrapper_linux_arm64.tar.gz"
+      sha256 "e0e331eb348e8e241e2175488ab130bb9be0bf062c3c231f61e8c1774ee0ae97"
+      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.1/claude-wrapper_linux_arm64.tar.gz"
     end
     on_intel do
-      sha256 "b9c95946157570d0ad98cb197c889cf3592b3a3cfd80cc6a2c8649644e04b018"
-      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.0/claude-wrapper_linux_amd64.tar.gz"
+      sha256 "a327be5fe754102562c3dc11bcf77a668aed71700c215466fd347970a4a3fa73"
+      url "https://github.com/bborbe/claude-supervisor/releases/download/v0.613.1/claude-wrapper_linux_amd64.tar.gz"
     end
   end
 
